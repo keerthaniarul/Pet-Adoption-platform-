@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fish for Adoption</title>
+  <style>
+    /* Your existing CSS styles remain the same */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #7f8c8d;
+      margin-bottom: 20px;
+    }
+
+    .fish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .fish-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fish-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .fish-image {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-bottom: 3px solid #3498db;
+    }
+
+    .fish-info {
+      padding: 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fish-name {
+      color: #2c3e50;
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .fish-age {
+      color: #3498db;
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    .fish-description {
+      color: #7f8c8d;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .adopt-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: auto;
+    }
+
+    .adopt-btn:hover {
+      background: #2980b9;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    /* Adoption Form Styles */
+    #adoption-form {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .form-container {
+      background: white;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      animation: formSlideIn 0.5s ease;
+      margin: 20px auto;
+    }
+
+    @keyframes formSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .form-header {
+      background: #3498db;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .form-header h2 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+
+    .selected-pet {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .form-body {
+      padding: 30px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    .form-group textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding-top: 15px;
+    }
+
+    .submit-btn {
+      flex: 1;
+      padding: 14px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: #2980b9;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    .cancel-btn {
+      flex: 1;
+      padding: 14px;
+      background: #95a5a6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .cancel-btn:hover {
+      background: #7f8c8d;
+      transform: translateY(-3px);
+    }
+
+    /* Success Modal */
+    #success-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1001;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.5s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      color: #27ae60;
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .modal-content p {
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+      color: #7f8c8d;
+    }
+
+    .modal-btn {
+      padding: 12px 25px;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      background: #219653;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+    }
+
+    /* Pet Info Section in Form */
+    .pet-info-section {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      border-left: 4px solid #3498db;
+    }
+
+    .pet-info-section h3 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .pet-info-section p {
+      color: #7f8c8d;
+      margin-bottom: 5px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px;
+      margin-top: 40px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      color: #7f8c8d;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .fish-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-actions {
+        flex-direction: column;
+      }
+      
+      .form-body {
+        padding: 20px;
+        max-height: calc(100vh - 150px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .fish-card {
+        margin-bottom: 20px;
+      }
+    }
+    .message {
+      text-align: center;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .error {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Fish 🐠 Available for Adoption</h1>
+      <p class="subtitle">Find your perfect aquatic friend and give them a beautiful forever home</p>
+    </header>
+
+    <div class="fish-grid">
+      <div class="fish-card">
+        <img src="images/goldfish.jpg" alt="Goldfish" class="fish-image" onerror="this.src='https://images.unsplash.com/photo-1570018144712-e92ed4e2da62?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="fish-info">
+          <h3 class="fish-name">Goldfish</h3>
+          <p class="fish-age">Age: 2 months</p>
+          <p class="fish-description">Peaceful and beginner-friendly aquarium fish. Great for first-time fish owners and community tanks.</p>
+          <button class="adopt-btn" data-pet="Goldfish" data-age="2 months" data-description="Peaceful and beginner-friendly aquarium fish. Great for first-time fish owners and community tanks.">Adopt Me</button>
+        </div>
+      </div>
+
+      <div class="fish-card">
+        <img src="images/betta.jpeg" alt="Betta Fish" class="fish-image" onerror="this.src='https://images.unsplash.com/photo-1576675466969-38eeae4b41f6?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="fish-info">
+          <h3 class="fish-name">Betta Fish</h3>
+          <p class="fish-age">Age: 5 months</p>
+          <p class="fish-description">Vibrant colors, known as Siamese fighting fish. Best kept alone due to their territorial nature.</p>
+          <button class="adopt-btn" data-pet="Betta Fish" data-age="5 months" data-description="Vibrant colors, known as Siamese fighting fish. Best kept alone due to their territorial nature.">Adopt Me</button>
+        </div>
+      </div>
+
+      <div class="fish-card">
+        <img src="images/guppy.jpg" alt="Guppy" class="fish-image" onerror="this.src='https://images.unsplash.com/photo-1597070886267-2c54d0f91838?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="fish-info">
+          <h3 class="fish-name">Guppy</h3>
+          <p class="fish-age">Age: 10 days</p>
+          <p class="fish-description">Small, lively, and easy to care for. Perfect for community tanks and known for their beautiful tails.</p>
+          <button class="adopt-btn" data-pet="Guppy" data-age="10 days" data-description="Small, lively, and easy to care for. Perfect for community tanks and known for their beautiful tails.">Adopt Me</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fish Adoption Form -->
+    <div id="adoption-form">
+      <div class="form-container">
+        <div class="form-header">
+          <h2>Fish Adoption Application</h2>
+          <p class="selected-pet" id="selected-pet-name">Pet Name</p>
+        </div>
+        <div class="form-body">
+          <div class="pet-info-section">
+            <h3 id="form-pet-name">Goldfish</h3>
+            <p id="form-pet-age">Age: 2 months</p>
+            <p id="form-pet-description">Peaceful and beginner-friendly aquarium fish. Great for first-time fish owners and community tanks.</p>
+          </div>
+          
+          <form id="adoption-form-details">
+            <div class="form-group">
+              <label for="full-name">Full Name *</label>
+              <input type="text" id="full-name" name="full-name" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" name="email" required placeholder="Enter your email address">
+            </div>
+            
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+              <label for="address">Home Address *</label>
+              <textarea id="address" name="address" required placeholder="Enter your complete home address"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="experience">Previous Fish Experience *</label>
+              <select id="experience" name="experience" required>
+                <option value="">Select an option</option>
+                <option value="none">No previous experience</option>
+                <option value="some">Some experience with fish</option>
+                <option value="experienced">Experienced fish keeper</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="tank-size">Tank Size Available *</label>
+              <select id="tank-size" name="tank-size" required>
+                <option value="">Select an option</option>
+                <option value="small">Small tank (under 10 gallons)</option>
+                <option value="medium">Medium tank (10-30 gallons)</option>
+                <option value="large">Large tank (30+ gallons)</option>
+                <option value="pond">Pond or very large aquarium</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="water-type">Water Type</label>
+              <select id="water-type" name="water-type">
+                <option value="">Select an option</option>
+                <option value="freshwater">Freshwater</option>
+                <option value="saltwater">Saltwater</option>
+                <option value="brackish">Brackish water</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="filtration-system">Filtration System</label>
+              <select id="filtration-system" name="filtration-system">
+                <option value="">Select an option</option>
+                <option value="sponge">Sponge filter</option>
+                <option value="hang-on">Hang-on-back filter</option>
+                <option value="canister">Canister filter</option>
+                <option value="sump">Sump system</option>
+                <option value="none">No filter</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="tank-mates">Current Tank Mates (if any)</label>
+              <input type="text" id="tank-mates" name="tank-mates" placeholder="e.g., other fish, snails, shrimp">
+            </div>
+            
+            <div class="form-group">
+              <label for="family-members">Number of Family Members in Household</label>
+              <input type="number" id="family-members" name="family-members" min="1" placeholder="Enter number of family members">
+            </div>
+            
+            <div class="form-group">
+              <label for="message">Why do you want to adopt this fish? *</label>
+              <textarea id="message" name="message" required placeholder="Tell us about your aquarium setup and why you'd be a great fish parent"></textarea>
+            </div>
+            
+            <div class="form-actions">
+              <button type="submit" class="submit-btn">Submit Adoption Request</button>
+              <button type="button" class="cancel-btn" id="cancel-form">Cancel</button>
+            </div>
+          </form>
+          <div id="message" class="message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal">
+      <div class="modal-content">
+        <h2>Adoption Request Submitted!</h2>
+        <p>Thank you for your interest in adopting a fish. We've received your application and will contact you within 2-3 business days to discuss next steps.</p>
+        <button class="modal-btn" id="close-modal">Close</button>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 Pet Adoption Center | All Rights Reserved</p>
+      <p>Contact us: info@petadoption.com | +1 (555) 123-4567</p>
+    </footer>
+  </div>
+
+  <script>
+    // Adoption functionality
+    const adoptButtons = document.querySelectorAll('.adopt-btn');
+    const adoptionForm = document.getElementById('adoption-form');
+    const selectedPetName = document.getElementById('selected-pet-name');
+    const formPetName = document.getElementById('form-pet-name');
+    const formPetAge = document.getElementById('form-pet-age');
+    const formPetDescription = document.getElementById('form-pet-description');
+    const adoptionFormDetails = document.getElementById('adoption-form-details');
+    const cancelFormBtn = document.getElementById('cancel-form');
+    const successModal = document.getElementById('success-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+
+    // Handle adopt button clicks
+    adoptButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const petType = this.getAttribute('data-pet');
+        const petAge = this.getAttribute('data-age');
+        const petDescription = this.getAttribute('data-description');
+        
+        // Update form with pet details
+        selectedPetName.textContent = `You're applying to adopt: ${petType}`;
+        formPetName.textContent = petType;
+        formPetAge.textContent = `Age: ${petAge}`;
+        formPetDescription.textContent = petDescription;
+        
+        // Show adoption form
+        adoptionForm.style.display = 'block';
+        
+        // Reset form
+        adoptionFormDetails.reset();
+        
+        // Scroll to top of form
+        adoptionForm.scrollTop = 0;
+      });
+    });
+
+    adoptionFormDetails.addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const petName = formPetName.textContent;
+      const petId = getPetId(petName);
+      
+      console.log("User:", user);
+      console.log("Pet Name:", petName);
+      console.log("Pet ID:", petId);
+      
+      if (!petId) {
+        showMessage("Error: Could not find pet ID for " + petName, "error");
+        return;
+      }        
+      
+      const formData = {
+        user_id: user.id || null,
+        pet_id: petId,
+        pet_name: petName,
+        full_name: document.getElementById("full-name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value,
+        experience: document.getElementById("experience").value,
+        tank_size: document.getElementById("tank-size").value,
+        water_type: document.getElementById("water-type").value,
+        filtration_system: document.getElementById("filtration-system").value,
+        tank_mates: document.getElementById("tank-mates").value,
+        family_members: document.getElementById("family-members").value,
+        message: document.getElementById("message").value
+      };
+      
+      console.log("Sending FISH data:", formData);
+
+      // Use fish-specific API endpoint
+      fetch('api/submit_fish_application.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => {
+        console.log("Response status:", response.status);
+        return response.json();
+      })
+      .then(data => {
+        console.log("Response data:", data);
+        if (data.message && data.message.includes("successfully")) {
+          adoptionForm.style.display = 'none';
+          successModal.style.display = 'flex';
+        } else {
+          showMessage(data.message || "Unknown error occurred", "error");
+        }
+      })
+      .catch(error => {
+        console.error("Fetch error:", error);
+        showMessage("Network error. Please try again.", "error");
+      });
+    });
+
+    function getPetId(petName) {
+      const petMap = {
+        'Goldfish': 10,
+        'Betta Fish': 11,
+        'Guppy': 12
+      };
+      
+      console.log("Looking for fish:", petName);
+      console.log("Found ID:", petMap[petName]);
+      
+      return petMap[petName] || null;
+    }
+
+    function showMessage(text, type) {
+      const message = document.getElementById("message");
+      if (message) {
+        message.textContent = text;
+        message.className = `message ${type}`;
+      } else {
+        console.error("Message element not found!");
+      }
+    }
+
+    // Cancel form
+    cancelFormBtn.addEventListener('click', function() {
+      adoptionForm.style.display = 'none';
+    });
+
+    // Close modal
+    closeModalBtn.addEventListener('click', function() {
+      successModal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+      if (e.target === adoptionForm) {
+        adoptionForm.style.display = 'none';
+      }
+      if (e.target === successModal) {
+        successModal.style.display = 'none';
+      }
+    });
+
+    // Prevent form from closing when clicking inside
+    document.querySelector('.form-container').addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+  </script>
+</body>
+</html>

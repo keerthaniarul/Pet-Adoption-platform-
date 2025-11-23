@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cats for Adoption</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #7f8c8d;
+      margin-bottom: 20px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .cat-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .cat-image {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-bottom: 3px solid #9b59b6;
+    }
+
+    .cat-info {
+      padding: 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-name {
+      color: #2c3e50;
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .cat-age {
+      color: #9b59b6;
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    .cat-breed {
+      color: #7f8c8d;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .cat-description {
+      color: #7f8c8d;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .adopt-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #9b59b6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: auto;
+    }
+
+    .adopt-btn:hover {
+      background: #8e44ad;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+    }
+
+    /* Adoption Form Styles */
+    #adoption-form {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .form-container {
+      background: white;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      animation: formSlideIn 0.5s ease;
+      margin: 20px auto;
+    }
+
+    @keyframes formSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .form-header {
+      background: #9b59b6;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .form-header h2 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+
+    .selected-pet {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .form-body {
+      padding: 30px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #9b59b6;
+      box-shadow: 0 0 0 2px rgba(155, 89, 182, 0.2);
+    }
+
+    .form-group textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding-top: 15px;
+    }
+
+    .submit-btn {
+      flex: 1;
+      padding: 14px;
+      background: #9b59b6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: #8e44ad;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+    }
+
+    .cancel-btn {
+      flex: 1;
+      padding: 14px;
+      background: #95a5a6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .cancel-btn:hover {
+      background: #7f8c8d;
+      transform: translateY(-3px);
+    }
+
+    /* Success Modal */
+    #success-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1001;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.5s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      color: #27ae60;
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .modal-content p {
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+      color: #7f8c8d;
+    }
+
+    .modal-btn {
+      padding: 12px 25px;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      background: #219653;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+    }
+
+    /* Pet Info Section in Form */
+    .pet-info-section {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      border-left: 4px solid #9b59b6;
+    }
+
+    .pet-info-section h3 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .pet-info-section p {
+      color: #7f8c8d;
+      margin-bottom: 5px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px;
+      margin-top: 40px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      color: #7f8c8d;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .cat-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-actions {
+        flex-direction: column;
+      }
+      
+      .form-body {
+        padding: 20px;
+        max-height: calc(100vh - 150px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .cat-card {
+        margin-bottom: 20px;
+      }
+    }
+    
+    .message {
+      text-align: center;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .error {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cats 🐱 Available for Adoption</h1>
+      <p class="subtitle">Find your perfect feline friend and give them a loving forever home</p>
+    </header>
+
+    <div class="cat-grid">
+      <div class="cat-card">
+        <img src="images/persian.jpg" alt="Persian Cat" class="cat-image" onerror="this.src='https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="cat-info">
+          <h3 class="cat-name">Persian Cat</h3>
+          <p class="cat-breed">Breed: Persian</p>
+          <p class="cat-age">Age: 2 years</p>
+          <p class="cat-description">Gentle, quiet, and affectionate. Requires regular grooming but makes a wonderful lap cat.</p>
+          <button class="adopt-btn" data-pet="Persian Cat" data-age="2 years" data-breed="Persian" data-description="Gentle, quiet, and affectionate. Requires regular grooming but makes a wonderful lap cat.">Adopt Me</button>
+        </div>
+      </div>
+
+      <div class="cat-card">
+        <img src="images/siamese.jpg" alt="Siamese Cat" class="cat-image" onerror="this.src='https://images.unsplash.com/photo-1533738363-b7f9aef128ce?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="cat-info">
+          <h3 class="cat-name">Siamese Cat</h3>
+          <p class="cat-breed">Breed: Siamese</p>
+          <p class="cat-age">Age: 1.5 years</p>
+          <p class="cat-description">Vocal, intelligent, and social. Loves attention and will follow you around the house.</p>
+          <button class="adopt-btn" data-pet="Siamese Cat" data-age="1.5 years" data-breed="Siamese" data-description="Vocal, intelligent, and social. Loves attention and will follow you around the house.">Adopt Me</button>
+        </div>
+      </div>
+
+      <div class="cat-card">
+        <img src="images/mainecoon.jpg" alt="Maine Coon" class="cat-image" onerror="this.src='https://images.unsplash.com/photo-1574231164645-d6f0e855359b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+        <div class="cat-info">
+          <h3 class="cat-name">Maine Coon</h3>
+          <p class="cat-breed">Breed: Maine Coon</p>
+          <p class="cat-age">Age: 3 years</p>
+          <p class="cat-description">Gentle giant, friendly and dog-like. One of the largest domestic cat breeds.</p>
+          <button class="adopt-btn" data-pet="Maine Coon" data-age="3 years" data-breed="Maine Coon" data-description="Gentle giant, friendly and dog-like. One of the largest domestic cat breeds.">Adopt Me</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cat Adoption Form -->
+    <div id="adoption-form">
+      <div class="form-container">
+        <div class="form-header">
+          <h2>Cat Adoption Application</h2>
+          <p class="selected-pet" id="selected-pet-name">Pet Name</p>
+        </div>
+        <div class="form-body">
+          <div class="pet-info-section">
+            <h3 id="form-pet-name">Persian Cat</h3>
+            <p id="form-pet-breed">Breed: Persian</p>
+            <p id="form-pet-age">Age: 2 years</p>
+            <p id="form-pet-description">Gentle, quiet, and affectionate. Requires regular grooming but makes a wonderful lap cat.</p>
+          </div>
+          
+          <form id="adoption-form-details">
+            <div class="form-group">
+              <label for="full-name">Full Name *</label>
+              <input type="text" id="full-name" name="full-name" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" name="email" required placeholder="Enter your email address">
+            </div>
+            
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+              <label for="address">Home Address *</label>
+              <textarea id="address" name="address" required placeholder="Enter your complete home address"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="experience">Previous Cat Experience *</label>
+              <select id="experience" name="experience" required>
+                <option value="">Select an option</option>
+                <option value="none">No previous experience</option>
+                <option value="some">Some experience with cats</option>
+                <option value="experienced">Experienced cat owner</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="home-type">Home Type *</label>
+              <select id="home-type" name="home-type" required>
+                <option value="">Select an option</option>
+                <option value="apartment">Apartment</option>
+                <option value="house">House</option>
+                <option value="farm">Farm/Rural</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="indoor-outdoor">Indoor/Outdoor Preference</label>
+              <select id="indoor-outdoor" name="indoor-outdoor">
+                <option value="">Select an option</option>
+                <option value="indoor-only">Indoor only</option>
+                <option value="indoor-outdoor">Indoor with outdoor access</option>
+                <option value="outdoor">Mostly outdoor</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="scratching-post">Scratching Post Available</label>
+              <select id="scratching-post" name="scratching-post">
+                <option value="">Select an option</option>
+                <option value="yes">Yes, we have scratching posts</option>
+                <option value="no">No, but we will get one</option>
+                <option value="multiple">Multiple scratching surfaces available</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="other-pets">Other Pets in Household</label>
+              <input type="text" id="other-pets" name="other-pets" placeholder="e.g., other cats, dogs, etc.">
+            </div>
+            
+            <div class="form-group">
+              <label for="family-members">Number of Family Members in Household *</label>
+              <input type="number" id="family-members" name="family-members" min="1" required placeholder="Enter number of family members">
+            </div>
+            
+            <div class="form-group">
+              <label for="message">Why do you want to adopt this cat? *</label>
+              <textarea id="message" name="message" required placeholder="Tell us about your home environment and why you'd be a great cat parent"></textarea>
+            </div>
+            
+            <div class="form-actions">
+              <button type="submit" class="submit-btn">Submit Adoption Request</button>
+              <button type="button" class="cancel-btn" id="cancel-form">Cancel</button>
+            </div>
+          </form>
+          <div id="message" class="message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal">
+      <div class="modal-content">
+        <h2>Adoption Request Submitted!</h2>
+        <p>Thank you for your interest in adopting a cat. We've received your application and will contact you within 2-3 business days to discuss next steps.</p>
+        <button class="modal-btn" id="close-modal">Close</button>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 Pet Adoption Center | All Rights Reserved</p>
+      <p>Contact us: info@petadoption.com | +1 (555) 123-4567</p>
+    </footer>
+  </div>
+
+  <script>
+    // Adoption functionality
+    const adoptButtons = document.querySelectorAll('.adopt-btn');
+    const adoptionForm = document.getElementById('adoption-form');
+    const selectedPetName = document.getElementById('selected-pet-name');
+    const formPetName = document.getElementById('form-pet-name');
+    const formPetBreed = document.getElementById('form-pet-breed');
+    const formPetAge = document.getElementById('form-pet-age');
+    const formPetDescription = document.getElementById('form-pet-description');
+    const adoptionFormDetails = document.getElementById('adoption-form-details');
+    const cancelFormBtn = document.getElementById('cancel-form');
+    const successModal = document.getElementById('success-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+
+    // Handle adopt button clicks
+    adoptButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const petType = this.getAttribute('data-pet');
+        const petBreed = this.getAttribute('data-breed');
+        const petAge = this.getAttribute('data-age');
+        const petDescription = this.getAttribute('data-description');
+        
+        // Update form with pet details
+        selectedPetName.textContent = `You're applying to adopt: ${petType}`;
+        formPetName.textContent = petType;
+        formPetBreed.textContent = `Breed: ${petBreed}`;
+        formPetAge.textContent = `Age: ${petAge}`;
+        formPetDescription.textContent = petDescription;
+        
+        // Show adoption form
+        adoptionForm.style.display = 'block';
+        
+        // Reset form
+        adoptionFormDetails.reset();
+        
+        // Scroll to top of form
+        adoptionForm.scrollTop = 0;
+      });
+    });
+
+    adoptionFormDetails.addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const petName = formPetName.textContent;
+      const petId = getPetId(petName);
+      
+      console.log("User:", user);
+      console.log("Pet Name:", petName);
+      console.log("Pet ID:", petId);
+      
+      if (!petId) {
+        showMessage("Error: Could not find pet ID for " + petName, "error");
+        return;
+      }        
+      
+      const formData = {
+        user_id: user.id || null,
+        pet_id: petId,
+        pet_name: petName,
+        full_name: document.getElementById("full-name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value,
+        experience: document.getElementById("experience").value,
+        home_type: document.getElementById("home-type").value,
+        indoor_outdoor: document.getElementById("indoor-outdoor").value,
+        scratching_post: document.getElementById("scratching-post").value,
+        other_pets: document.getElementById("other-pets").value,
+        family_members: document.getElementById("family-members").value,
+        message: document.getElementById("message").value
+      };
+      
+      console.log("Sending CAT data:", formData);
+
+      // Use cat-specific API endpoint
+      fetch('api/submit_cat_application.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => {
+        console.log("Response status:", response.status);
+        return response.json();
+      })
+      .then(data => {
+        console.log("Response data:", data);
+        if (data.message && data.message.includes("successfully")) {
+          adoptionForm.style.display = 'none';
+          successModal.style.display = 'flex';
+        } else {
+          showMessage(data.message || "Unknown error occurred", "error");
+        }
+      })
+      .catch(error => {
+        console.error("Fetch error:", error);
+        showMessage("Network error. Please try again.", "error");
+      });
+    });
+
+    function getPetId(petName) {
+      const petMap = {
+        'Persian Cat': 4,
+        'Siamese Cat': 5,
+        'Maine Coon': 6
+      };
+      
+      console.log("Looking for cat:", petName);
+      console.log("Found ID:", petMap[petName]);
+      
+      return petMap[petName] || null;
+    }
+
+    function showMessage(text, type) {
+      const message = document.getElementById("message");
+      if (message) {
+        message.textContent = text;
+        message.className = `message ${type}`;
+      } else {
+        console.error("Message element not found!");
+      }
+    }
+
+    // Cancel form
+    cancelFormBtn.addEventListener('click', function() {
+      adoptionForm.style.display = 'none';
+    });
+
+    // Close modal
+    closeModalBtn.addEventListener('click', function() {
+      successModal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+      if (e.target === adoptionForm) {
+        adoptionForm.style.display = 'none';
+      }
+      if (e.target === successModal) {
+        successModal.style.display = 'none';
+      }
+    });
+
+    // Prevent form from closing when clicking inside
+    document.querySelector('.form-container').addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+  </script>
+</body>
+</html>

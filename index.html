@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Adoption</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('images/home.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      transition: background 0.3s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(0, 0, 0, 0.95);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    nav h1 {
+      color: #ff6f61;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 8px 12px;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: #ff6f61;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 30px;
+      height: 25px;
+      cursor: pointer;
+    }
+
+    .menu-toggle span {
+      width: 100%;
+      height: 3px;
+      background: white;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    section {
+      min-height: 100vh;
+      padding: 100px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    /* Home Section */
+    #home {
+      background: rgba(0, 0, 0, 0.7);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    #home h2 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    #home p {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      max-width: 800px;
+    }
+
+    #home a {
+      padding: 14px 30px;
+      background: #ff6f61;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(255, 111, 97, 0.3);
+    }
+
+    #home a:hover {
+      background: #e0554d;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 111, 97, 0.4);
+    }
+
+    /* Reviews Section */
+    #reviews {
+      padding: 80px 20px;
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    #reviews h2 {
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      color: #ff6f61;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .reviews-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .review-box {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      text-align: left;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .review-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* About Section */
+    #about {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 80px 20px;
+    }
+
+    .about-container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .about-box {
+      display: flex;
+      gap: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      flex-wrap: wrap;
+      backdrop-filter: blur(5px);
+      transition: transform 0.3s ease;
+    }
+
+    .about-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .about-text {
+      flex: 1;
+      min-width: 300px;
+      text-align: left;
+    }
+
+    .about-text h2 {
+      color: #ff6f61;
+      font-size: 2.5rem;
+      margin-bottom: 25px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .about-text p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .about-img {
+      flex: 1;
+      min-width: 300px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .about-img img {
+      max-width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      transition: transform 0.5s ease;
+    }
+
+    .about-img img:hover {
+      transform: scale(1.03);
+    }
+
+    /* Contact Section */
+    #contact {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 80px 20px;
+    }
+
+    #contact h2 {
+      color: #ff6f61;
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .contact-container {
+      max-width: 800px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      text-align: left;
+      backdrop-filter: blur(5px);
+      transition: transform 0.3s ease;
+    }
+
+    .contact-container:hover {
+      transform: translateY(-5px);
+    }
+
+    .contact-container p {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .contact-container p:before {
+      margin-right: 15px;
+      font-size: 1.5rem;
+    }
+
+    .contact-container a {
+      color: #ff6f61;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .contact-container a:hover {
+      color: #ff8a80;
+      border-bottom: 1px solid #ff8a80;
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(0, 0, 0, 0.95);
+      color: #fff;
+      padding: 50px 20px 20px;
+      margin-top: 50px;
+    }
+
+    .footer-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: auto;
+      gap: 30px;
+    }
+
+    .footer-container > div {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .footer-about h3 {
+      color: #ff6f61;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .footer-about p {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #ccc;
+    }
+
+    .footer-links h3 {
+      color: #ff6f61;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-links ul li {
+      margin: 12px 0;
+    }
+
+    .footer-links ul li a {
+      color: #fff;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    .footer-links ul li a:hover {
+      color: #ff6f61;
+      transform: translateX(5px);
+    }
+
+    .footer-contact h3 {
+      color: #ff6f61;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .footer-contact p {
+      margin: 10px 0;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .socials {
+      margin-top: 20px;
+    }
+
+    .socials a {
+      color: #fff;
+      text-decoration: none;
+      margin-right: 15px;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    .socials a:hover {
+      color: #ff6f61;
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding: 25px 0 10px;
+      margin-top: 40px;
+      border-top: 1px solid #444;
+      font-size: 1rem;
+      color: #aaa;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    /* Media Queries */
+    @media (max-width: 992px) {
+      nav ul {
+        gap: 15px;
+      }
+      
+      #home h2 {
+        font-size: 2.8rem;
+      }
+      
+      #home p {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+      
+      nav ul {
+        position: fixed;
+        top: 70px;
+        left: -100%;
+        flex-direction: column;
+        background: rgba(0, 0, 0, 0.95);
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+        padding: 20px 0;
+        gap: 0;
+      }
+      
+      nav ul.active {
+        left: 0;
+      }
+      
+      nav ul li {
+        margin: 15px 0;
+      }
+      
+      #home h2 {
+        font-size: 2.5rem;
+      }
+      
+      #home p {
+        font-size: 1.2rem;
+      }
+      
+      .about-box, .reviews-container {
+        flex-direction: column;
+      }
+      
+      .footer-container {
+        flex-direction: column;
+        gap: 40px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav {
+        padding: 15px;
+      }
+      
+      nav h1 {
+        font-size: 1.5rem;
+      }
+      
+      section {
+        padding: 80px 15px;
+      }
+      
+      #home h2 {
+        font-size: 2rem;
+      }
+      
+      #home p {
+        font-size: 1.1rem;
+      }
+      
+      #home a {
+        padding: 12px 25px;
+      }
+      
+      .about-box {
+        padding: 25px;
+      }
+      
+      .contact-container {
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <h1>PetLink</h1>
+    <div class="menu-toggle" id="mobile-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <ul id="nav-menu">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="signup.html">Sign Up</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+
+  <!-- Home Section -->
+  <section id="home">
+    <h2>Welcome to PetLink✌️</h2>
+    <p>Find your perfect companion today 🐾</p>
+    <a href="adopt.html">Adopt a Pet</a>
+  </section>
+
+  <!-- Reviews Section -->
+  <section id="reviews">
+    <h2>Happy Tails 🐾</h2>
+    <div class="reviews-container">
+      <div class="review-box fade-in">
+        "Adopting Max was the best decision ever! He's full of energy and love." <br> - Priya
+      </div>
+      <div class="review-box fade-in">
+        "Luna the cat is such a sweetheart. She made our house a home." <br> - Rahul
+      </div>
+      <div class="review-box fade-in">
+        "Bella is playful, loyal, and makes every day brighter!" <br> - Sneha
+      </div>
+      <div class="review-box fade-in">
+        "Charlie became our kids' best friend instantly 🐶." <br> - Ananya
+      </div>
+      <div class="review-box fade-in">
+         "Milo the parrot talks all day and keeps us smiling." <br> - Karthik
+      </div>
+      <div class="review-box fade-in">
+        "Our little Goldie fish is calming and so easy to take care of." <br> - Aisha
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about">
+    <div class="about-container">
+      <div class="about-box fade-in">
+        <div class="about-text">
+          <h2>About Us</h2>
+          <p>
+            Welcome to <b>Pet Adoption</b> — a caring space where humans and animals 
+            come together to create lifelong bonds. Our mission is to give every pet a 
+            safe, loving, and permanent home. We work with local shelters, rescue groups, 
+            and volunteers to make sure pets are healthy, happy, and ready to be adopted.
+          </p>
+
+          <p>
+            Choosing adoption means saving lives. Every time a pet is adopted, another 
+            space opens up in the shelter for animals in need. With thousands of stray 
+            and abandoned pets searching for families, adoption is the most compassionate 
+            choice anyone can make.
+          </p>
+
+          <p>
+            On our platform, you can explore dogs, cats, birds, and even fish. Each pet 
+            profile includes pictures, personality traits, and care needs — so you can 
+            find the companion that perfectly matches your lifestyle.
+          </p>
+
+          <p>
+            Whether you are a first-time pet parent or an experienced animal lover, 
+            our team is here to guide you at every step. From preparing your home for 
+            a new friend to tips on health, training, and nutrition, we provide support 
+            beyond just adoption.
+          </p>
+
+          <p>
+            Join us in spreading love and kindness 🐾. Because adopting a pet doesn't just 
+            change <i>their</i> life, it changes yours too ❤️.
+          </p>
+        </div>
+        <div class="about-img">
+          <img src="images/ab1.jpg" alt="Cute Pet">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-container fade-in">
+      <p>📍 Address: 123 Pet Lane, Happy Paws City, India</p>
+      <p>📧 Email: <a href="mailto:info@petadoption.com">info@petadoption.com</a></p>
+      <p>📞 Phone: +91 98765 43210</p>
+      <p>Follow us on social media to stay updated with the latest adoptions 🐶🐱🐦🐟</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-about">
+        <h3>Pet Adoption</h3>
+        <p>
+          Bringing love, care, and happiness by connecting pets with their forever families.  
+          Because every paw deserves a home🐾.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="signup.html">Sign Up</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-contact">
+        <h3>Contact Us</h3>
+        <p>Email: support@petadoption.com</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Location: Chennai, India</p>
+        <div class="socials">
+          <a href="#">🐦 Twitter</a> | 
+          <a href="#">📘 Facebook</a> | 
+          <a href="#">📸 Instagram</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 Pet Adoption | All Rights Reserved</p>
+    </div>
+  </footer>
+
+
+
+</body>
+</html>
